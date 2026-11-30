@@ -1,6 +1,6 @@
 # Client Center - Project Status
 
-**Last Updated:** 2026-01-30
+**Last Updated:** 2026-11-30
 
 ## ✅ Completed Work
 
@@ -58,17 +58,17 @@ All 5 core tables created with proper indexes:
 
 ### 4. Next.js Project Structure
 - **Location:** `/system/client-center/`
-- **Stack:** Next.js 14 + TypeScript + Tailwind CSS
-- **Status:** Basic scaffold created, ready for development
+- **Stack:** Next.js 16.4.6 (Turbopack) + React 19.3 + TypeScript 5 + Tailwind CSS 4.3.3
+- **ORM:** Prisma 8 RC (`@prisma/orm-postgres` 8.0.0-rc.25)
+- **Status:** Dashboard + `/api/clients` endpoint working; `npm run build` passes
 
 ## 📋 Next Steps (Phase 2)
 
-### Priority 1: Database Connection Layer
-1. Install Prisma ORM: `npm install prisma @prisma/client`
-2. Initialize Prisma: `npx prisma init`
-3. Configure PostgreSQL connection
-4. Generate Prisma client from schema
-5. Test database connectivity
+### ✅ Priority 1: Database Connection Layer (complete)
+- Prisma 8 RC installed and configured via `prisma.config.ts`
+- Contract at `src/prisma/contract.prisma`; `db.ts` exports typed client
+- `npx prisma db verify` confirms DB marker and schema match contract
+- Runtime connectivity verified via `test-db.ts`
 
 ### Priority 2: Dashboard UI Foundation
 1. Create main layout with sidebar navigation
@@ -135,7 +135,7 @@ docker exec -it client-center-postgres psql -U blackmist -d client_center
 ### Development Commands
 ```bash
 # Navigate to project
-cd /mnt/hybrid-apps/dev/VibeCoding/system/client-center
+cd /opt/dev/VibeCoding/system/client-center
 
 # Install dependencies (next time)
 npm install
@@ -159,16 +159,18 @@ npm run build
 ## 🚀 Ready to Resume
 
 When you return from the restart, the system is at a safe stopping point:
-- ✅ Database is running and schema is complete
-- ✅ Next.js project is scaffolded
-- ✅ All code is saved to disk
-- 🔄 Next: Install dependencies and build UI
+- ✅ Database is running, signed, and verified against the contract
+- ✅ `npm run build` passes with Cache Components enabled
+- ✅ GET/POST `/api/clients` and `/` dashboard all work
+- ✅ One sample client ("Acme Corp") in the database
+- 🔄 Next: client management UI (forms, detail pages, edit/delete)
 
 Simply run:
 ```bash
-cd /mnt/hybrid-apps/dev/VibeCoding/system/client-center
-npm install
+cd /opt/dev/VibeCoding/system/client-center
 npm run dev
 ```
+
+If the DB container is stopped: `docker start client-center-postgres`
 
 Then we can start building the dashboard UI!

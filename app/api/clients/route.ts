@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/prisma/db';
+import { db } from '@/src/prisma/db';
 
 export async function GET() {
   try {
@@ -17,7 +17,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const client = await db.orm.public.Client.insert(body);
+    const client = await db.orm.public.Client.create(body);
     return NextResponse.json(client, { status: 201 });
   } catch (error) {
     console.error('Error creating client:', error);

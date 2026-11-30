@@ -1,6 +1,6 @@
 # Client Center - Project Status & Session Export
 
-**Last Updated:** November 30, 2024  
+**Last Updated:** November 30, 2026  
 **Project Location:** `/opt/dev/VibeCoding/system/client-center/`  
 **Home Symlink:** `~/dev` → `/opt/dev/`
 
@@ -38,24 +38,13 @@
    - API routes structure in place
    - Main page component created
 
-### ⚠️ Needs Fixing
+### ✅ Resolved in This Session (Nov 30, 2026)
 
-**Import Path Issue:**
-
-The Prisma db file is located at `src/prisma/db.ts`, but the imports are using `@/prisma/db` instead of `@/src/prisma/db`.
-
-Files that need to be updated:
-- `app/api/clients/route.ts` - Line 2
-- `app/page.tsx` - Line 1
-
-**Fix:**
-```typescript
-// Change FROM:
-import { db } from '@/prisma/db';
-
-// Change TO:
-import { db } from '@/src/prisma/db';
-```
+- Import paths fixed: `@/prisma/db` → `@/src/prisma/db` in `app/api/clients/route.ts` and `app/page.tsx`
+- Prisma 8 RC API corrected: `.insert()` → `.create()` in `app/api/clients/route.ts`
+- Cache Components build failure fixed: `app/page.tsx` now calls `await connection()` before the DB query and wraps the dashboard in `<Suspense>`
+- `npm run build` passes; `GET/POST /api/clients` and `/` all return 200/201
+- Database verified against contract: `npx prisma db verify` reports "Database marker and schema match contract"
 
 ---
 
@@ -148,9 +137,9 @@ npx prisma studio          # Open database GUI
 ├── app/
 │   ├── api/
 │   │   └── clients/
-│   │       └── route.ts          # API endpoints (NEEDS IMPORT FIX)
+│   │       └── route.ts          # API endpoints
 │   ├── layout.tsx                 # Root layout
-│   ├── page.tsx                   # Dashboard page (NEEDS IMPORT FIX)
+│   ├── page.tsx                   # Dashboard page
 │   └── globals.css                # Global styles
 ├── src/
 │   └── prisma/
@@ -175,9 +164,10 @@ npx prisma studio          # Open database GUI
    docker start client-center-postgres
    ```
 
-2. **Fix import paths** in:
-   - `app/api/clients/route.ts`
-   - `app/page.tsx`
+2. **Verify database is signed** (only needed on a fresh DB):
+   ```bash
+   npx prisma db verify    # or: npx prisma db init
+   ```
 
 3. **Start dev server:**
    ```bash
@@ -201,13 +191,13 @@ The design gallery is fully functional at:
 
 ## 📋 Next Steps
 
-### Immediate (After fixing imports)
+### Immediate (Completed Nov 30, 2026)
 
-1. ✅ Verify dashboard loads at http://localhost:3000
-2. Test API endpoints:
-   - GET /api/clients - Should return empty array
-   - POST /api/clients - Create a test client
-3. Add sample client data
+1. ✅ `npm run build` passes (partial prerender for `/`, dynamic `/api/clients`)
+2. ✅ GET /api/clients returns 200, POST /api/clients returns 201
+3. ✅ Dashboard renders at http://localhost:3000 with a test client ("Acme Corp")
+4. ✅ `npx prisma db verify` confirms schema matches contract
+5. Optional: add more sample client data
 
 ### Short Term
 
@@ -259,8 +249,9 @@ DATABASE_URL="postgresql://<user>:<password>@localhost:5445/client_center"  # se
 
 - **Database is on SSD** (`/mnt/ssd-state/CLIENT_CENTER/`) for better performance
 - **Project moved to SSD** (`/opt/dev/`) - much faster than hybrid drive
-- **Prisma v8** uses new API syntax (`.orm.public.Model.method()`)
-- **All tables currently empty** - ready for data
+- **Prisma v8 RC** uses new API syntax: `.orm.public.Model.all()` / `.create()` (not `.insert()`)
+- **Cache Components enabled** — DB reads in Server Components need `await connection()` + `<Suspense>`
+- **Test data**: one sample client ("Acme Corp") inserted Nov 30, 2026
 - **Docker auto-restart enabled** - PostgreSQL will survive reboots
 
 ---
@@ -268,12 +259,15 @@ DATABASE_URL="postgresql://<user>:<password>@localhost:5445/client_center"  # se
 ## 🆘 Troubleshooting
 
 ### Prisma Import Errors
-Make sure imports use `@/src/prisma/db` not `@/prisma/db`
+Imports must use `@/src/prisma/db` (the client lives in `src/prisma/db.ts`; there is no root `prisma/` dir).
+
+### Cache Components / `crypto.randomUUID()` build error
+Prisma's runtime generates an activity ID during queries. Under `cacheComponents: true`, a Server Component that queries the DB at build time will fail prerender. Fix: call `await connection()` before the query and wrap the component in `<Suspense>` (see `app/page.tsx`).
 
 ### Database Connection Issues
 1. Check container is running: `docker ps | grep client-center-postgres`
 2. Verify DATABASE_URL in `.env`
-3. Test connection: `docker exec client-center-postgres psql -U blackmist -d client_center -c '\dt'`
+3. Test connection: `npx prisma db verify` (or `docker exec client-center-postgres psql -U <user> -d client_center -c '\dt'`)
 
 ### Slow Performance
 - Project is now on SSD at `/opt/dev/`
@@ -292,10 +286,11 @@ opencode
 ```
 
 The new session should:
-1. Fix the import path issues (see ⚠️ section above)
-2. Start the dev server
-3. Verify the dashboard works
-4. Continue with client management UI development
+1. Start the dev server (`npm run dev`)
+2. Continue with client management UI development (forms, detail pages, edit/delete)
+3. Add input validation to POST /api/clients before exposing it publicly
+
+**Note:** A dev server may already be running on port 3000 from the previous session. Check with `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/clients` before starting another.
 
 ---
 

@@ -1,6 +1,33 @@
-import { db } from '@/prisma/db';
+import { Suspense } from 'react';
+import { connection } from 'next/server';
+import { db } from '@/src/prisma/db';
 
-export default async function Dashboard() {
+export default function Page() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Client Center</h1>
+          <p className="text-gray-600 mt-2">Manage your clients and their projects</p>
+        </div>
+        <div className="bg-white shadow rounded-lg px-6 py-12 text-center">
+          <p className="text-gray-500">Loading clients...</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function Dashboard() {
+  await connection();
   const clients = await db.orm.public.Client.all();
 
   return (
