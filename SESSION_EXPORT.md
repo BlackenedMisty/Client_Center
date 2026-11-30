@@ -48,6 +48,10 @@
 - Working Add Client modal (`app/_components/AddClientButton.tsx`) and client detail page (`app/clients/[id]/page.tsx`)
 - POST `/api/clients` now validates input and returns 400 on bad data
 - Browser flow verified end-to-end: open modal → create client → dashboard refresh → view detail, no console errors
+- Management section added: `/management`, template builder/editor with 4 module toggles
+- `project_templates` table + `clients.template_id` FK added to contract and DB
+- "Start project" copies the reusable template dir (excludes `.git`), creates a client, seeds only enabled modules
+- Template directory lives at `/opt/dev/VibeCoding/system/template/` (singular) with Next.js frontend + FastAPI stubs
 
 ---
 
@@ -141,6 +145,11 @@ npx prisma studio          # Open database GUI
 │   ├── api/
 │   │   └── clients/
 │   │       └── route.ts          # API endpoints
+│   ├── _components/               # AddClientButton, TemplateForm, StartProjectForm
+│   ├── api/templates/             # Template list/create + [id] + start endpoints
+│   ├── clients/[id]/page.tsx      # Client detail (module-aware)
+│   ├── management/                # Hub, new-template, template editor
+│   ├── lib/template-config.ts     # Manifest reader / toggle normalizer
 │   ├── layout.tsx                 # Root layout
 │   ├── page.tsx                   # Dashboard page
 │   └── globals.css                # Global styles
@@ -254,7 +263,7 @@ DATABASE_URL="postgresql://<user>:<password>@localhost:5445/client_center"  # se
 - **Project moved to SSD** (`/opt/dev/`) - much faster than hybrid drive
 - **Prisma v8 RC** uses new API syntax: `.orm.public.Model.all()` / `.create()` (not `.insert()`)
 - **Cache Components enabled** — DB reads in Server Components need `await connection()` + `<Suspense>`
-- **Test data**: one sample client ("Acme Corp") inserted Nov 30, 2026
+- **Test data**: four clients and two templates inserted Nov 30, 2026 (Gamma Systems and Delta Ltd created from templates)
 - **Docker auto-restart enabled** - PostgreSQL will survive reboots
 
 ---

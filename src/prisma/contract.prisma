@@ -11,15 +11,31 @@ model Client {
   contactEmail  String?          @map("contact_email")
   contactPhone  String?          @map("contact_phone")
   status        String           @default("active")
+  templateId    Int?             @map("template_id")
   createdAt     DateTime         @default(now()) @map("created_at")
   updatedAt     DateTime         @default(now()) @map("updated_at")
   
+  template      ProjectTemplate? @relation(fields: [templateId], references: [id])
   requests      Request[]
   workLogs      WorkLog[]
   healthChecks  HealthCheck[]
   communications Communication[]
   
   @@map("clients")
+}
+
+model ProjectTemplate {
+  id           Int        @id @default(autoincrement())
+  name         String     @unique
+  description  String?
+  templatePath String     @map("template_path")
+  modules      Json
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @default(now()) @map("updated_at")
+
+  clients      Client[]
+
+  @@map("project_templates")
 }
 
 model Request {

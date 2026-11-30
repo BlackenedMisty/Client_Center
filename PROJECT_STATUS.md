@@ -60,7 +60,7 @@ All 5 core tables created with proper indexes:
 - **Location:** `/system/client-center/`
 - **Stack:** Next.js 16.4.6 (Turbopack) + React 19.3 + TypeScript 5 + Tailwind CSS 4.3.3
 - **ORM:** Prisma 8 RC (`@prisma/orm-postgres` 8.0.0-rc.25)
-- **Status:** Dashboard, Add Client modal, `/clients/[id]` detail page, and validated `/api/clients` all working; `npm run build` passes
+- **Status:** Dashboard, Add Client modal, module-aware `/clients/[id]`, management section with template toggles, validated APIs, and template-based project startup all working; `npm run build` passes
 
 ## 📋 Next Steps (Phase 2)
 
@@ -69,6 +69,12 @@ All 5 core tables created with proper indexes:
 - Contract at `src/prisma/contract.prisma`; `db.ts` exports typed client
 - `npx prisma db verify` confirms DB marker and schema match contract
 - Runtime connectivity verified via `test-db.ts`
+
+### ✅ Management section + project template (complete)
+- Reusable template dir at `/opt/dev/VibeCoding/system/template/` with Next.js frontend and FastAPI stubs
+- `project_templates` table + `clients.template_id` FK
+- `/management` hub, template builder/editor with Requests / Work logs / Health checks / Communications toggles
+- "Start project" copies scaffold (excludes `.git`), creates client, seeds only enabled modules
 
 ### Priority 2: Dashboard UI Foundation
 1. Create main layout with sidebar navigation

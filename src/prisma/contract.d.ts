@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'38b94a74e2c28e320537343fba00e6a96ebf9327a5bfa4b7d4c915d15fc1929b'>;
+  StorageHashBase<'e00642ccdebd01157cfc1723deb7fe6a0e88024db486dce57d9ee35091dfe43e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -313,13 +313,16 @@ export namespace Models {
     projectName: FieldOutputTypes['public']['Client']['projectName'];
     projectPath: FieldOutputTypes['public']['Client']['projectPath'];
     status: FieldOutputTypes['public']['Client']['status'];
+    templateId: FieldOutputTypes['public']['Client']['templateId'];
     updatedAt: FieldOutputTypes['public']['Client']['updatedAt'];
     websiteUrl: FieldOutputTypes['public']['Client']['websiteUrl'];
     communications: public_Communication[];
     healthChecks: public_HealthCheck[];
     requests: public_Request[];
+    template: public_ProjectTemplate | null;
     workLogs: public_WorkLog[];
-    readonly [RelationKeys]?: 'communications' | 'healthChecks' | 'requests' | 'workLogs';
+    readonly [RelationKeys]?:
+      'communications' | 'healthChecks' | 'requests' | 'template' | 'workLogs';
   };
   export type public_Communication = {
     clientId: FieldOutputTypes['public']['Communication']['clientId'];
@@ -342,6 +345,17 @@ export namespace Models {
     status: FieldOutputTypes['public']['HealthCheck']['status'];
     client: public_Client;
     readonly [RelationKeys]?: 'client';
+  };
+  export type public_ProjectTemplate = {
+    createdAt: FieldOutputTypes['public']['ProjectTemplate']['createdAt'];
+    description: FieldOutputTypes['public']['ProjectTemplate']['description'];
+    id: FieldOutputTypes['public']['ProjectTemplate']['id'];
+    modules: FieldOutputTypes['public']['ProjectTemplate']['modules'];
+    name: FieldOutputTypes['public']['ProjectTemplate']['name'];
+    templatePath: FieldOutputTypes['public']['ProjectTemplate']['templatePath'];
+    updatedAt: FieldOutputTypes['public']['ProjectTemplate']['updatedAt'];
+    clients: public_Client[];
+    readonly [RelationKeys]?: 'clients';
   };
   export type public_Request = {
     clientId: FieldOutputTypes['public']['Request']['clientId'];
@@ -377,6 +391,7 @@ export declare const models: {
     Client: Models.public_Client;
     Communication: Models.public_Communication;
     HealthCheck: Models.public_HealthCheck;
+    ProjectTemplate: Models.public_ProjectTemplate;
     Request: Models.public_Request;
     WorkLog: Models.public_WorkLog;
   };
@@ -466,6 +481,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly template_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -483,8 +504,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['name'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'clients_template_id_idx_dc536619';
+                  readonly prefix: 'clients_template_id_idx';
+                  readonly columns: readonly ['template_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'clients';
+                    readonly columns: readonly ['template_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'project_templates';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly communications: {
               columns: {
@@ -637,6 +678,64 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly project_templates: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly modules: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly template_path: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['name'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly requests: {
               columns: {
@@ -858,6 +957,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'HealthCheck';
     };
+    readonly project_templates: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProjectTemplate';
+    };
     readonly requests: { readonly namespace: 'public' & NamespaceId; readonly model: 'Request' };
     readonly work_logs: { readonly namespace: 'public' & NamespaceId; readonly model: 'WorkLog' };
   };
@@ -907,6 +1010,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly templateId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -954,6 +1061,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['clientId'];
                 };
               };
+              readonly template: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProjectTemplate';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['templateId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly workLogs: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -979,6 +1098,7 @@ type ContractBase = Omit<
                 readonly projectName: { readonly column: 'project_name' };
                 readonly projectPath: { readonly column: 'project_path' };
                 readonly status: { readonly column: 'status' };
+                readonly templateId: { readonly column: 'template_id' };
                 readonly updatedAt: { readonly column: 'updated_at' };
                 readonly websiteUrl: { readonly column: 'website_url' };
               };
@@ -1107,6 +1227,72 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly responseTimeMs: { readonly column: 'response_time_ms' };
                 readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly ProjectTemplate: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly modules: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly templatePath: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly clients: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['templateId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'project_templates';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly modules: { readonly column: 'modules' };
+                readonly name: { readonly column: 'name' };
+                readonly templatePath: { readonly column: 'template_path' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };

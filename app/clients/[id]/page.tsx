@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import { db } from '@/src/prisma/db';
+import { normalizeModules } from '@/app/lib/template-config';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -60,10 +61,25 @@ async function ClientDetail({ params }: Props) {
   const client = await db.orm.public.Client.where({ id: numericId }).first();
   if (!client) notFound();
 
-  const [requests, workLogs] = await Promise.all([
-    db.orm.public.Request.where({ clientId: numericId }).all(),
-    db.orm.public.WorkLog.where({ clientId: numericId }).all(),
+  const template = client.templateId
+    ? await db.orm.public.ProjectTemplate.where({ id: client.templateId }).first()
+    : null;
+  const enabled = normalizeModules(template?.modules ?? {});
+
+  const [requests, workLogs, healthChecks, communications] = await Promise.all([
+    enabled.requests ? db.orm.public.Request.where({ clientId: numericId }).all() : Promise.resolve([]),
+    enabled.workLogs ? db.orm.public.WorkLog.where({ clientId: numericId }).all() : Promise.resolve([]),
+    enabled.healthChecks ? db.orm.public.HealthCheck.where({ clientId: numericId }).all() : Promise.resolve([]),
+    enabled.communications ? db.orm.public.Communication.where({ clientId: numericId }).all() : Promise.resolve([]),
   ]);
+
+  const stats = [
+    ...(enabled.requests ? [{ label: 'Requests', value: requests.length }] : []),
+    ...(enabled.workLogs ? [{ label: 'Work logs', value: workLogs.length }] : []),
+    ...(enabled.healthChecks ? [{ label: 'Health checks', value: healthChecks.length }] : []),
+    ...(enabled.communications ? [{ label: 'Messages', value: communications.length }] : []),
+    { label: 'Client ID', value: `#${client.id}` },
+  ];
 
   const formatDate = (date: Date) =>
     new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
@@ -83,20 +99,20 @@ async function ClientDetail({ params }: Props) {
           <StatusBadge status={client.status} />
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <div className="rounded-lg bg-white p-5 shadow">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Requests</p>
-            <p className="mt-2 text-3xl font-semibold text-gray-900">{requests.length}</p>
-          </div>
-          <div className="rounded-lg bg-white p-5 shadow">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Work logs</p>
-            <p className="mt-2 text-3xl font-semibold text-gray-900">{workLogs.length}</p>
-          </div>
-          <div className="rounded-lg bg-white p-5 shadow">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Client ID</p>
-            <p className="mt-2 text-3xl font-semibold text-gray-900">#{client.id}</p>
-          </div>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-lg bg-white p-5 shadow">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{stat.label}</p>
+              <p className="mt-2 text-3xl font-semibold text-gray-900">{stat.value}</p>
+            </div>
+          ))}
         </div>
+
+        {template && (
+          <p className="mt-3 text-xs text-gray-500">
+            Template: <span className="font-medium text-gray-700">{template.name}</span>
+          </p>
+        )}
 
         <section className="mt-6 rounded-lg bg-white p-6 shadow">
           <h2 className="text-lg font-semibold text-gray-900">Project &amp; contact</h2>

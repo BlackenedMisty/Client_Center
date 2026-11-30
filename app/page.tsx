@@ -15,9 +15,14 @@ function DashboardSkeleton() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Client Center</h1>
-          <p className="text-gray-600 mt-2">Manage your clients and their projects</p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Client Center</h1>
+            <p className="text-gray-600 mt-2">Manage your clients and their projects</p>
+          </div>
+          <a href="/management" className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Management
+          </a>
         </div>
         <div className="bg-white shadow rounded-lg px-6 py-12 text-center">
           <p className="text-gray-500">Loading clients...</p>
@@ -34,9 +39,14 @@ async function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Client Center</h1>
-          <p className="text-gray-600 mt-2">Manage your clients and their projects</p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Client Center</h1>
+            <p className="text-gray-600 mt-2">Manage your clients and their projects</p>
+          </div>
+          <a href="/management" className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Management
+          </a>
         </div>
 
         <div className="bg-white shadow rounded-lg">
