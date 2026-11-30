@@ -9,7 +9,7 @@
   - Container Name: `client-center-postgres`
   - Database: `client_center`
   - User: `blackmist`
-  - Password: `Password125`
+  - Password: stored in `.env` (redacted)
   - Data Volume: `/mnt/ssd-state/CLIENT_CENTER/postgres-data`
   - Auto-restart: enabled
 
@@ -114,7 +114,7 @@ All 5 core tables created with proper indexes:
 
 ### Database Connection String
 ```
-postgresql://blackmist:Password125@localhost:5445/client_center
+postgresql://<user>:<password>@localhost:5445/client_center (see .env)
 ```
 
 ### Docker Commands

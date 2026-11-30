@@ -1,0 +1,84 @@
+// use prisma-8
+// Prisma schema for Client Center
+
+model Client {
+  id            Int              @id @default(autoincrement())
+  name          String           @unique
+  projectName   String           @map("project_name")
+  projectPath   String           @map("project_path")
+  description   String?
+  websiteUrl    String?          @map("website_url")
+  contactEmail  String?          @map("contact_email")
+  contactPhone  String?          @map("contact_phone")
+  status        String           @default("active")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @default(now()) @map("updated_at")
+  
+  requests      Request[]
+  workLogs      WorkLog[]
+  healthChecks  HealthCheck[]
+  communications Communication[]
+  
+  @@map("clients")
+}
+
+model Request {
+  id          Int        @id @default(autoincrement())
+  clientId    Int        @map("client_id")
+  title       String
+  description String?
+  priority    String     @default("medium")
+  status      String     @default("pending")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @default(now()) @map("updated_at")
+  
+  client      Client     @relation(fields: [clientId], references: [id])
+  workLogs    WorkLog[]
+  
+  @@map("requests")
+}
+
+model WorkLog {
+  id          Int       @id @default(autoincrement())
+  clientId    Int       @map("client_id")
+  requestId   Int?      @map("request_id")
+  description String
+  workType    String?   @map("work_type")
+  modelUsed   String?   @map("model_used")
+  hoursSpent  Decimal?  @map("hours_spent")
+  completedAt DateTime  @default(now()) @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  
+  client      Client    @relation(fields: [clientId], references: [id])
+  request     Request?  @relation(fields: [requestId], references: [id])
+  
+  @@map("work_logs")
+}
+
+model HealthCheck {
+  id            Int      @id @default(autoincrement())
+  clientId      Int      @map("client_id")
+  checkType     String   @map("check_type")
+  status        String
+  responseTimeMs Int?    @map("response_time_ms")
+  details       String?
+  checkedAt     DateTime @default(now()) @map("checked_at")
+  
+  client        Client   @relation(fields: [clientId], references: [id])
+  
+  @@map("health_checks")
+}
+
+model Communication {
+  id          Int      @id @default(autoincrement())
+  clientId    Int      @map("client_id")
+  direction   String
+  messageType String   @map("message_type")
+  subject     String?
+  content     String
+  sentAt      DateTime @default(now()) @map("sent_at")
+  
+  client      Client   @relation(fields: [clientId], references: [id])
+  
+  @@map("communications")
+}
