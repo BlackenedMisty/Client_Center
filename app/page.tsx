@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { db } from '@/src/prisma/db';
+import AddClientButton from './_components/AddClientButton';
 
 export default function Page() {
   return (
@@ -42,9 +43,7 @@ async function Dashboard() {
           <div className="px-6 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">Clients</h2>
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
-                + Add Client
-              </button>
+              <AddClientButton />
             </div>
           </div>
 

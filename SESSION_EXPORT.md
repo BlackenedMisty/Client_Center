@@ -45,6 +45,9 @@
 - Cache Components build failure fixed: `app/page.tsx` now calls `await connection()` before the DB query and wraps the dashboard in `<Suspense>`
 - `npm run build` passes; `GET/POST /api/clients` and `/` all return 200/201
 - Database verified against contract: `npx prisma db verify` reports "Database marker and schema match contract"
+- Working Add Client modal (`app/_components/AddClientButton.tsx`) and client detail page (`app/clients/[id]/page.tsx`)
+- POST `/api/clients` now validates input and returns 400 on bad data
+- Browser flow verified end-to-end: open modal → create client → dashboard refresh → view detail, no console errors
 
 ---
 
