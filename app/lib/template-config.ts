@@ -8,6 +8,9 @@ export const MODULE_KEYS = [
   'workLogs',
   'healthChecks',
   'communications',
+  'developer',
+  'delivery',
+  'social',
 ] as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[number];
@@ -38,11 +41,14 @@ const FALLBACK: TemplateManifest = {
     workLogs: { label: 'Work logs', description: 'Time and model tracking', enabled: false, path: '', prefix: '/api/work-logs' },
     healthChecks: { label: 'Health checks', description: 'Monitoring', enabled: false, path: '', prefix: '/api/health-checks' },
     communications: { label: 'Communications', description: 'Messages and notes', enabled: false, path: '', prefix: '/api/communications' },
+    developer: { label: 'Developer', description: 'Admin portal, health and requests', enabled: true, path: '', prefix: '/api/developer' },
+    delivery: { label: 'Delivery map', description: 'Leaflet zones, address wizard and street data', enabled: true, path: '', prefix: '/api/delivery' },
+    social: { label: 'Social poster', description: 'Facebook Page and Instagram posting', enabled: true, path: '', prefix: '/api/social' },
   },
 };
 
 export function emptyModules(): Record<ModuleKey, boolean> {
-  return { requests: false, workLogs: false, healthChecks: false, communications: false };
+  return { requests: false, workLogs: false, healthChecks: false, communications: false, developer: true, delivery: true, social: true };
 }
 
 export function getTemplateManifest(): TemplateManifest {

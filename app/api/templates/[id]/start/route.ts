@@ -15,6 +15,9 @@ const SEEDED: Record<ModuleKey, (clientId: number) => Promise<unknown>> = {
     db.orm.public.HealthCheck.create({ clientId, checkType: 'setup', status: 'healthy', details: 'Initial check from project template' }),
   communications: (clientId) =>
     db.orm.public.Communication.create({ clientId, direction: 'outbound', messageType: 'note', subject: 'Project kickoff', content: 'Project created from template' }),
+  developer: async () => ({ ok: true }),
+  delivery: async () => ({ ok: true }),
+  social: async () => ({ ok: true }),
 };
 
 export async function POST(request: Request, { params }: Context) {

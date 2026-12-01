@@ -8,6 +8,9 @@ const MODULES = [
   { key: 'workLogs', label: 'Work logs', description: 'Time and AI-model tracking' },
   { key: 'healthChecks', label: 'Health checks', description: 'Uptime, database and error monitoring' },
   { key: 'communications', label: 'Communications', description: 'Email, meetings and notes' },
+  { key: 'developer', label: 'Developer', description: 'Admin portal, health and requests' },
+  { key: 'delivery', label: 'Delivery map', description: 'Leaflet zones, address wizard and street data' },
+  { key: 'social', label: 'Social poster', description: 'Facebook Page and Instagram posting' },
 ] as const;
 
 export type TemplateFormData = {
