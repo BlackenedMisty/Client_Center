@@ -1,7 +1,7 @@
 # Client Center - Project Status & Session Export
 
 **Last Updated:** November 30, 2026  
-**Project Location:** `/opt/dev/VibeCoding/system/client-center/`  
+**Project Location:** `/opt/dev/Nickys_AI/Client_Center/`  
 **Home Symlink:** `~/dev` → `/opt/dev/`
 
 ---
@@ -28,7 +28,7 @@
 
 3. **Design Gallery**
    - 30 design showcase pages created
-   - Located at `/opt/dev/VibeCoding/system/design-gallery/`
+   - Located at `/opt/dev/Nickys_AI/design-gallery/`
    - Interactive gallery with search and filters
    - All designs have element showcase pages
 
@@ -51,7 +51,7 @@
 - Management section added: `/management`, template builder/editor with 4 module toggles
 - `project_templates` table + `clients.template_id` FK added to contract and DB
 - "Start project" copies the reusable template dir (excludes `.git`), creates a client, seeds only enabled modules
-- Template directory lives at `/opt/dev/VibeCoding/system/template/` (singular) with Next.js frontend + FastAPI stubs
+- Template directory lives at `/opt/dev/Nickys_AI/template/` (singular) with Next.js frontend + FastAPI stubs
 - Managed apps control plane added: `managed_apps` table, `/management/apps` hub and per-app control page
 - Beluchis registered as managed app #1; client-center reads its checks/messages over HTTP with `BELUCHIS_DEV_TOKEN`
 - Per-app cadence is editable from client-center and pushed to Beluchis via its dev API
@@ -121,7 +121,7 @@ docker ps | grep client-center-postgres
 
 ```bash
 # Navigate to project
-cd /opt/dev/VibeCoding/system/client-center
+cd /opt/dev/Nickys_AI/Client_Center
 
 # Install dependencies (if needed)
 npm install
@@ -143,7 +143,7 @@ npx prisma studio          # Open database GUI
 ## 📁 Project Structure
 
 ```
-/opt/dev/VibeCoding/system/client-center/
+/opt/dev/Nickys_AI/Client_Center/
 ├── app/
 │   ├── api/
 │   │   └── clients/
@@ -186,7 +186,7 @@ npx prisma studio          # Open database GUI
 
 3. **Start dev server:**
    ```bash
-   cd /opt/dev/VibeCoding/system/client-center
+   cd /opt/dev/Nickys_AI/Client_Center
    npm run dev
    ```
 
@@ -198,7 +198,7 @@ npx prisma studio          # Open database GUI
 ## 🎨 Design Gallery
 
 The design gallery is fully functional at:
-- Location: `/opt/dev/VibeCoding/system/design-gallery/`
+- Location: `/opt/dev/Nickys_AI/design-gallery/`
 - Open `index.html` in browser
 - 30 design systems with full showcase pages
 
@@ -296,7 +296,7 @@ Prisma's runtime generates an activity ID during queries. Under `cacheComponents
 This project is ready for a new OpenCode session. Start the new session with:
 
 ```bash
-cd /opt/dev/VibeCoding/system/client-center
+cd /opt/dev/Nickys_AI/Client_Center
 opencode
 ```
 

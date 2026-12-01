@@ -51,13 +51,13 @@ All 5 core tables created with proper indexes:
 - sent_at
 
 ### 3. Design Gallery
-- **Location:** `/system/design-gallery/`
+- **Location:** `/opt/dev/Nickys_AI/design-gallery/`
 - **30 Design Showcases** covering major brands
 - Each showcase includes: color palettes, typography, buttons, forms, components
 - Interactive gallery with search and category filters
 
 ### 4. Next.js Project Structure
-- **Location:** `/system/client-center/`
+- **Location:** `/opt/dev/Nickys_AI/Client_Center/`
 - **Stack:** Next.js 16.4.6 (Turbopack) + React 19.3 + TypeScript 5 + Tailwind CSS 4.3.3
 - **ORM:** Prisma 8 RC (`@prisma/orm-postgres` 8.0.0-rc.25)
 - **Status:** Dashboard, Add Client modal, module-aware `/clients/[id]`, management section with template toggles, managed-apps control plane for Beluchis, validated APIs, and template-based project startup all working; `npm run build` passes
@@ -71,7 +71,7 @@ All 5 core tables created with proper indexes:
 - Runtime connectivity verified via `test-db.ts`
 
 ### ✅ Management section + project template (complete)
-- Reusable template dir at `/opt/dev/VibeCoding/system/template/` with Next.js frontend and FastAPI stubs
+- Reusable template dir at `/opt/dev/Nickys_AI/template/` with Next.js frontend and FastAPI stubs
 - `project_templates` table + `clients.template_id` FK
 - `/management` hub, template builder/editor with Requests / Work logs / Health checks / Communications toggles
 - "Start project" copies scaffold (excludes `.git`), creates client, seeds only enabled modules
@@ -141,7 +141,7 @@ docker exec -it client-center-postgres psql -U blackmist -d client_center
 ### Development Commands
 ```bash
 # Navigate to project
-cd /opt/dev/VibeCoding/system/client-center
+cd /opt/dev/Nickys_AI/Client_Center
 
 # Install dependencies (next time)
 npm install
@@ -173,7 +173,7 @@ When you return from the restart, the system is at a safe stopping point:
 
 Simply run:
 ```bash
-cd /opt/dev/VibeCoding/system/client-center
+cd /opt/dev/Nickys_AI/Client_Center
 npm run dev
 ```
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const TEMPLATE_ROOT = '/opt/dev/VibeCoding/system/template';
+export const TEMPLATE_ROOT = '/opt/dev/Nickys_AI/template';
 
 export const MODULE_KEYS = [
   'requests',
