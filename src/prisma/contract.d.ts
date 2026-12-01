@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e00642ccdebd01157cfc1723deb7fe6a0e88024db486dce57d9ee35091dfe43e'>;
+  StorageHashBase<'a972209ef9a90150cbbd6839b7b3417adecae79558c1ea0a89570acd9f1d20a1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -346,6 +346,18 @@ export namespace Models {
     client: public_Client;
     readonly [RelationKeys]?: 'client';
   };
+  export type public_ManagedApp = {
+    baseUrl: FieldOutputTypes['public']['ManagedApp']['baseUrl'];
+    cadenceHours: FieldOutputTypes['public']['ManagedApp']['cadenceHours'];
+    createdAt: FieldOutputTypes['public']['ManagedApp']['createdAt'];
+    enabled: FieldOutputTypes['public']['ManagedApp']['enabled'];
+    id: FieldOutputTypes['public']['ManagedApp']['id'];
+    name: FieldOutputTypes['public']['ManagedApp']['name'];
+    tier: FieldOutputTypes['public']['ManagedApp']['tier'];
+    tokenEnvName: FieldOutputTypes['public']['ManagedApp']['tokenEnvName'];
+    updatedAt: FieldOutputTypes['public']['ManagedApp']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_ProjectTemplate = {
     createdAt: FieldOutputTypes['public']['ProjectTemplate']['createdAt'];
     description: FieldOutputTypes['public']['ProjectTemplate']['description'];
@@ -391,6 +403,7 @@ export declare const models: {
     Client: Models.public_Client;
     Communication: Models.public_Communication;
     HealthCheck: Models.public_HealthCheck;
+    ManagedApp: Models.public_ManagedApp;
     ProjectTemplate: Models.public_ProjectTemplate;
     Request: Models.public_Request;
     WorkLog: Models.public_WorkLog;
@@ -679,6 +692,84 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly managed_apps: {
+              columns: {
+                readonly base_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cadence_hours: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly enabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tier: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'standard'>;
+                  };
+                  readonly many: false;
+                };
+                readonly token_env_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['name'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly project_templates: {
               columns: {
                 readonly created_at: {
@@ -957,6 +1048,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'HealthCheck';
     };
+    readonly managed_apps: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ManagedApp';
+    };
     readonly project_templates: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProjectTemplate';
@@ -1227,6 +1322,70 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly responseTimeMs: { readonly column: 'response_time_ms' };
                 readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly ManagedApp: {
+            readonly fields: {
+              readonly baseUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cadenceHours: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly enabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tier: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenEnvName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'managed_apps';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly baseUrl: { readonly column: 'base_url' };
+                readonly cadenceHours: { readonly column: 'cadence_hours' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly enabled: { readonly column: 'enabled' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly tier: { readonly column: 'tier' };
+                readonly tokenEnvName: { readonly column: 'token_env_name' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };

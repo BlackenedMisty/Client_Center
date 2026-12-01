@@ -52,6 +52,9 @@
 - `project_templates` table + `clients.template_id` FK added to contract and DB
 - "Start project" copies the reusable template dir (excludes `.git`), creates a client, seeds only enabled modules
 - Template directory lives at `/opt/dev/VibeCoding/system/template/` (singular) with Next.js frontend + FastAPI stubs
+- Managed apps control plane added: `managed_apps` table, `/management/apps` hub and per-app control page
+- Beluchis registered as managed app #1; client-center reads its checks/messages over HTTP with `BELUCHIS_DEV_TOKEN`
+- Per-app cadence is editable from client-center and pushed to Beluchis via its dev API
 
 ---
 

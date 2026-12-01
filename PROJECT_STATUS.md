@@ -60,7 +60,7 @@ All 5 core tables created with proper indexes:
 - **Location:** `/system/client-center/`
 - **Stack:** Next.js 16.4.6 (Turbopack) + React 19.3 + TypeScript 5 + Tailwind CSS 4.3.3
 - **ORM:** Prisma 8 RC (`@prisma/orm-postgres` 8.0.0-rc.25)
-- **Status:** Dashboard, Add Client modal, module-aware `/clients/[id]`, management section with template toggles, validated APIs, and template-based project startup all working; `npm run build` passes
+- **Status:** Dashboard, Add Client modal, module-aware `/clients/[id]`, management section with template toggles, managed-apps control plane for Beluchis, validated APIs, and template-based project startup all working; `npm run build` passes
 
 ## 📋 Next Steps (Phase 2)
 

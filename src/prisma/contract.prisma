@@ -38,6 +38,20 @@ model ProjectTemplate {
   @@map("project_templates")
 }
 
+model ManagedApp {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  baseUrl      String   @map("base_url")
+  tokenEnvName String   @map("token_env_name")
+  tier         String   @default("standard")
+  enabled      Boolean  @default(true)
+  cadenceHours Json?    @map("cadence_hours")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @map("updated_at")
+
+  @@map("managed_apps")
+}
+
 model Request {
   id          Int        @id @default(autoincrement())
   clientId    Int        @map("client_id")
