@@ -39,6 +39,11 @@ export async function PATCH(request: Request, { params }: Context) {
           : (input[field] as string).trim();
       }
     }
+    if (input.clientId !== undefined) {
+      if (input.clientId === null || input.clientId === '') update.clientId = null;
+      else if (Number.isInteger(Number(input.clientId)) && Number(input.clientId) > 0) update.clientId = Number(input.clientId);
+      else return NextResponse.json({ error: 'clientId must be a positive integer or null' }, { status: 400 });
+    }
     if (input.tier !== undefined) {
       if (typeof input.tier !== 'string') return NextResponse.json({ error: 'tier must be a string' }, { status: 400 });
       update.tier = input.tier.trim() || 'standard';

@@ -14,13 +14,16 @@ model Client {
   templateId    Int?             @map("template_id")
   createdAt     DateTime         @default(now()) @map("created_at")
   updatedAt     DateTime         @default(now()) @map("updated_at")
-  
-  template      ProjectTemplate? @relation(fields: [templateId], references: [id])
+
+  template      ProjectTemplate?  @relation(fields: [templateId], references: [id])
   requests      Request[]
   workLogs      WorkLog[]
   healthChecks  HealthCheck[]
   communications Communication[]
-  
+  environments  ClientEnvironment[]
+  jobs          Job[]
+  managedApps   ManagedApp[]
+
   @@map("clients")
 }
 
@@ -39,33 +42,113 @@ model ProjectTemplate {
 }
 
 model ManagedApp {
-  id           Int      @id @default(autoincrement())
-  name         String   @unique
-  baseUrl      String   @map("base_url")
-  tokenEnvName String   @map("token_env_name")
-  tier         String   @default("standard")
-  enabled      Boolean  @default(true)
-  cadenceHours Json?    @map("cadence_hours")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @default(now()) @map("updated_at")
+  id            Int       @id @default(autoincrement())
+  clientId      Int?      @map("client_id")
+  name          String    @unique
+  baseUrl       String    @map("base_url")
+  tokenEnvName  String    @map("token_env_name")
+  transport     String    @default("rest")
+  requestsDir   String?   @map("requests_dir")
+  pollMinutes   Int       @default(15) @map("poll_minutes")
+  lastPolledAt  DateTime? @map("last_polled_at")
+  deployCommand String?   @map("deploy_command")
+  environmentId Int?      @map("environment_id")
+  tier          String    @default("standard")
+  enabled       Boolean   @default(true)
+  cadenceHours  Json?     @map("cadence_hours")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @map("updated_at")
+
+  client        Client?            @relation(fields: [clientId], references: [id])
+  environment   ClientEnvironment? @relation(fields: [environmentId], references: [id])
+  requests      Request[]
 
   @@map("managed_apps")
 }
 
+model ClientEnvironment {
+  id                 Int       @id @default(autoincrement())
+  clientId           Int       @map("client_id")
+  name               String
+  purpose            String    @default("production")
+  criticality        String    @default("standard")
+  host               String?
+  port               Int       @default(22)
+  sshUser            String?   @map("ssh_user")
+  authType           String    @default("ssh_key") @map("auth_type")
+  secretEnvName      String?   @map("secret_env_name")
+  hostKeyFingerprint String?   @map("host_key_fingerprint")
+  baseUrl            String?   @map("base_url")
+  tokenEnvName       String?   @map("token_env_name")
+  timezone           String    @default("Africa/Maputo")
+  enabled            Boolean   @default(true)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @default(now()) @map("updated_at")
+
+  client             Client    @relation(fields: [clientId], references: [id])
+  managedApps        ManagedApp[]
+  jobs               Job[]
+
+  @@unique([clientId, host, port])
+  @@map("client_environments")
+}
+
 model Request {
-  id          Int        @id @default(autoincrement())
-  clientId    Int        @map("client_id")
-  title       String
-  description String?
-  priority    String     @default("medium")
-  status      String     @default("pending")
-  createdAt   DateTime   @default(now()) @map("created_at")
-  updatedAt   DateTime   @default(now()) @map("updated_at")
-  
-  client      Client     @relation(fields: [clientId], references: [id])
-  workLogs    WorkLog[]
-  
+  id              Int        @id @default(autoincrement())
+  clientId        Int        @map("client_id")
+  managedAppId    Int?       @map("managed_app_id")
+  source          String     @default("manual")
+  externalRef     String?    @map("external_ref")
+  title           String
+  description     String?
+  priority        String     @default("medium")
+  status          String     @default("pending")
+  state           String     @default("new")
+  payload         Json?
+  clientCreatedAt DateTime?  @map("client_created_at")
+  lastSyncedAt    DateTime?  @map("last_synced_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @default(now()) @map("updated_at")
+
+  client          Client          @relation(fields: [clientId], references: [id])
+  managedApp      ManagedApp?     @relation(fields: [managedAppId], references: [id])
+  workLogs        WorkLog[]
+  jobs            Job[]
+  communications  Communication[]
+
+  @@unique([managedAppId, externalRef])
   @@map("requests")
+}
+
+model Job {
+  id            Int        @id @default(autoincrement())
+  clientId      Int        @map("client_id")
+  environmentId Int?       @map("environment_id")
+  requestId     Int        @map("request_id")
+  phase         String     @default("planning")
+  planMd        String?    @map("plan_md")
+  branch        String?
+  commitSha     String?    @map("commit_sha")
+  deploySha     String?    @map("deploy_sha")
+  scheduledFor  DateTime?  @map("scheduled_for")
+  testResult    Json?      @map("test_result")
+  comment       String?
+  modelUsed     String?    @map("model_used")
+  pushed        Boolean    @default(false)
+  pushActor     String?    @map("push_actor")
+  pushedAt      DateTime?  @map("pushed_at")
+  startedAt     DateTime?  @map("started_at")
+  finishedAt    DateTime?  @map("finished_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @default(now()) @map("updated_at")
+
+  client        Client             @relation(fields: [clientId], references: [id])
+  environment   ClientEnvironment? @relation(fields: [environmentId], references: [id])
+  request       Request            @relation(fields: [requestId], references: [id])
+
+  @@index([requestId])
+  @@index([phase])
+  @@map("jobs")
 }
 
 model WorkLog {
@@ -78,37 +161,44 @@ model WorkLog {
   hoursSpent  Decimal?  @map("hours_spent")
   completedAt DateTime  @default(now()) @map("completed_at")
   createdAt   DateTime  @default(now()) @map("created_at")
-  
+
   client      Client    @relation(fields: [clientId], references: [id])
   request     Request?  @relation(fields: [requestId], references: [id])
-  
+
   @@map("work_logs")
 }
 
 model HealthCheck {
-  id            Int      @id @default(autoincrement())
-  clientId      Int      @map("client_id")
-  checkType     String   @map("check_type")
-  status        String
-  responseTimeMs Int?    @map("response_time_ms")
-  details       String?
-  checkedAt     DateTime @default(now()) @map("checked_at")
-  
-  client        Client   @relation(fields: [clientId], references: [id])
-  
+  id             Int      @id @default(autoincrement())
+  clientId       Int      @map("client_id")
+  checkType      String   @map("check_type")
+  status         String
+  responseTimeMs Int?     @map("response_time_ms")
+  details        String?
+  checkedAt      DateTime @default(now()) @map("checked_at")
+
+  client         Client   @relation(fields: [clientId], references: [id])
+
   @@map("health_checks")
 }
 
 model Communication {
-  id          Int      @id @default(autoincrement())
-  clientId    Int      @map("client_id")
-  direction   String
-  messageType String   @map("message_type")
-  subject     String?
-  content     String
-  sentAt      DateTime @default(now()) @map("sent_at")
-  
-  client      Client   @relation(fields: [clientId], references: [id])
-  
+  id             Int       @id @default(autoincrement())
+  clientId       Int       @map("client_id")
+  requestId      Int?      @map("request_id")
+  direction      String
+  messageType    String    @map("message_type")
+  externalRef    String?   @map("external_ref")
+  deliveryStatus String?   @map("delivery_status")
+  deliveredAt    DateTime? @map("delivered_at")
+  attempts       Int       @default(0)
+  subject        String?
+  content        String
+  sentAt         DateTime  @default(now()) @map("sent_at")
+
+  client         Client    @relation(fields: [clientId], references: [id])
+  request        Request?  @relation(fields: [requestId], references: [id])
+
+  @@unique([requestId, externalRef])
   @@map("communications")
 }

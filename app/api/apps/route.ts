@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/src/prisma/db';
 
 type AppData = {
+  clientId: number | null;
   name: string;
   baseUrl: string;
   tokenEnvName: string;
@@ -25,6 +26,7 @@ function validate(body: unknown): { data?: AppData; error?: string } {
   const dailyHours = Number(cadence?.daily);
   return {
     data: {
+      clientId: Number.isInteger(Number(input.clientId)) && Number(input.clientId) > 0 ? Number(input.clientId) : null,
       name: (input.name as string).trim(),
       baseUrl: (input.baseUrl as string).trim().replace(/\/$/, ''),
       tokenEnvName: (input.tokenEnvName as string).trim(),

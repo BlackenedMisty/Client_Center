@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a972209ef9a90150cbbd6839b7b3417adecae79558c1ea0a89570acd9f1d20a1'>;
+  StorageHashBase<'becf0847a546d777958a9efe8b0a9b7dd1f18ba716730095e27c4a43563ba447'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -317,23 +317,62 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Client']['updatedAt'];
     websiteUrl: FieldOutputTypes['public']['Client']['websiteUrl'];
     communications: public_Communication[];
+    environments: public_ClientEnvironment[];
     healthChecks: public_HealthCheck[];
+    jobs: public_Job[];
+    managedApps: public_ManagedApp[];
     requests: public_Request[];
     template: public_ProjectTemplate | null;
     workLogs: public_WorkLog[];
     readonly [RelationKeys]?:
-      'communications' | 'healthChecks' | 'requests' | 'template' | 'workLogs';
+      | 'communications'
+      | 'environments'
+      | 'healthChecks'
+      | 'jobs'
+      | 'managedApps'
+      | 'requests'
+      | 'template'
+      | 'workLogs';
+  };
+  export type public_ClientEnvironment = {
+    authType: FieldOutputTypes['public']['ClientEnvironment']['authType'];
+    baseUrl: FieldOutputTypes['public']['ClientEnvironment']['baseUrl'];
+    clientId: FieldOutputTypes['public']['ClientEnvironment']['clientId'];
+    createdAt: FieldOutputTypes['public']['ClientEnvironment']['createdAt'];
+    criticality: FieldOutputTypes['public']['ClientEnvironment']['criticality'];
+    enabled: FieldOutputTypes['public']['ClientEnvironment']['enabled'];
+    host: FieldOutputTypes['public']['ClientEnvironment']['host'];
+    hostKeyFingerprint: FieldOutputTypes['public']['ClientEnvironment']['hostKeyFingerprint'];
+    id: FieldOutputTypes['public']['ClientEnvironment']['id'];
+    name: FieldOutputTypes['public']['ClientEnvironment']['name'];
+    port: FieldOutputTypes['public']['ClientEnvironment']['port'];
+    purpose: FieldOutputTypes['public']['ClientEnvironment']['purpose'];
+    secretEnvName: FieldOutputTypes['public']['ClientEnvironment']['secretEnvName'];
+    sshUser: FieldOutputTypes['public']['ClientEnvironment']['sshUser'];
+    timezone: FieldOutputTypes['public']['ClientEnvironment']['timezone'];
+    tokenEnvName: FieldOutputTypes['public']['ClientEnvironment']['tokenEnvName'];
+    updatedAt: FieldOutputTypes['public']['ClientEnvironment']['updatedAt'];
+    client: public_Client;
+    jobs: public_Job[];
+    managedApps: public_ManagedApp[];
+    readonly [RelationKeys]?: 'client' | 'jobs' | 'managedApps';
   };
   export type public_Communication = {
+    attempts: FieldOutputTypes['public']['Communication']['attempts'];
     clientId: FieldOutputTypes['public']['Communication']['clientId'];
     content: FieldOutputTypes['public']['Communication']['content'];
+    deliveredAt: FieldOutputTypes['public']['Communication']['deliveredAt'];
+    deliveryStatus: FieldOutputTypes['public']['Communication']['deliveryStatus'];
     direction: FieldOutputTypes['public']['Communication']['direction'];
+    externalRef: FieldOutputTypes['public']['Communication']['externalRef'];
     id: FieldOutputTypes['public']['Communication']['id'];
     messageType: FieldOutputTypes['public']['Communication']['messageType'];
+    requestId: FieldOutputTypes['public']['Communication']['requestId'];
     sentAt: FieldOutputTypes['public']['Communication']['sentAt'];
     subject: FieldOutputTypes['public']['Communication']['subject'];
     client: public_Client;
-    readonly [RelationKeys]?: 'client';
+    request: public_Request | null;
+    readonly [RelationKeys]?: 'client' | 'request';
   };
   export type public_HealthCheck = {
     checkType: FieldOutputTypes['public']['HealthCheck']['checkType'];
@@ -346,17 +385,53 @@ export namespace Models {
     client: public_Client;
     readonly [RelationKeys]?: 'client';
   };
+  export type public_Job = {
+    branch: FieldOutputTypes['public']['Job']['branch'];
+    clientId: FieldOutputTypes['public']['Job']['clientId'];
+    comment: FieldOutputTypes['public']['Job']['comment'];
+    commitSha: FieldOutputTypes['public']['Job']['commitSha'];
+    createdAt: FieldOutputTypes['public']['Job']['createdAt'];
+    deploySha: FieldOutputTypes['public']['Job']['deploySha'];
+    environmentId: FieldOutputTypes['public']['Job']['environmentId'];
+    finishedAt: FieldOutputTypes['public']['Job']['finishedAt'];
+    id: FieldOutputTypes['public']['Job']['id'];
+    modelUsed: FieldOutputTypes['public']['Job']['modelUsed'];
+    phase: FieldOutputTypes['public']['Job']['phase'];
+    planMd: FieldOutputTypes['public']['Job']['planMd'];
+    pushActor: FieldOutputTypes['public']['Job']['pushActor'];
+    pushed: FieldOutputTypes['public']['Job']['pushed'];
+    pushedAt: FieldOutputTypes['public']['Job']['pushedAt'];
+    requestId: FieldOutputTypes['public']['Job']['requestId'];
+    scheduledFor: FieldOutputTypes['public']['Job']['scheduledFor'];
+    startedAt: FieldOutputTypes['public']['Job']['startedAt'];
+    testResult: FieldOutputTypes['public']['Job']['testResult'];
+    updatedAt: FieldOutputTypes['public']['Job']['updatedAt'];
+    client: public_Client;
+    environment: public_ClientEnvironment | null;
+    request: public_Request;
+    readonly [RelationKeys]?: 'client' | 'environment' | 'request';
+  };
   export type public_ManagedApp = {
     baseUrl: FieldOutputTypes['public']['ManagedApp']['baseUrl'];
     cadenceHours: FieldOutputTypes['public']['ManagedApp']['cadenceHours'];
+    clientId: FieldOutputTypes['public']['ManagedApp']['clientId'];
     createdAt: FieldOutputTypes['public']['ManagedApp']['createdAt'];
+    deployCommand: FieldOutputTypes['public']['ManagedApp']['deployCommand'];
     enabled: FieldOutputTypes['public']['ManagedApp']['enabled'];
+    environmentId: FieldOutputTypes['public']['ManagedApp']['environmentId'];
     id: FieldOutputTypes['public']['ManagedApp']['id'];
+    lastPolledAt: FieldOutputTypes['public']['ManagedApp']['lastPolledAt'];
     name: FieldOutputTypes['public']['ManagedApp']['name'];
+    pollMinutes: FieldOutputTypes['public']['ManagedApp']['pollMinutes'];
+    requestsDir: FieldOutputTypes['public']['ManagedApp']['requestsDir'];
     tier: FieldOutputTypes['public']['ManagedApp']['tier'];
     tokenEnvName: FieldOutputTypes['public']['ManagedApp']['tokenEnvName'];
+    transport: FieldOutputTypes['public']['ManagedApp']['transport'];
     updatedAt: FieldOutputTypes['public']['ManagedApp']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    client: public_Client | null;
+    environment: public_ClientEnvironment | null;
+    requests: public_Request[];
+    readonly [RelationKeys]?: 'client' | 'environment' | 'requests';
   };
   export type public_ProjectTemplate = {
     createdAt: FieldOutputTypes['public']['ProjectTemplate']['createdAt'];
@@ -370,17 +445,27 @@ export namespace Models {
     readonly [RelationKeys]?: 'clients';
   };
   export type public_Request = {
+    clientCreatedAt: FieldOutputTypes['public']['Request']['clientCreatedAt'];
     clientId: FieldOutputTypes['public']['Request']['clientId'];
     createdAt: FieldOutputTypes['public']['Request']['createdAt'];
     description: FieldOutputTypes['public']['Request']['description'];
+    externalRef: FieldOutputTypes['public']['Request']['externalRef'];
     id: FieldOutputTypes['public']['Request']['id'];
+    lastSyncedAt: FieldOutputTypes['public']['Request']['lastSyncedAt'];
+    managedAppId: FieldOutputTypes['public']['Request']['managedAppId'];
+    payload: FieldOutputTypes['public']['Request']['payload'];
     priority: FieldOutputTypes['public']['Request']['priority'];
+    source: FieldOutputTypes['public']['Request']['source'];
+    state: FieldOutputTypes['public']['Request']['state'];
     status: FieldOutputTypes['public']['Request']['status'];
     title: FieldOutputTypes['public']['Request']['title'];
     updatedAt: FieldOutputTypes['public']['Request']['updatedAt'];
     client: public_Client;
+    communications: public_Communication[];
+    jobs: public_Job[];
+    managedApp: public_ManagedApp | null;
     workLogs: public_WorkLog[];
-    readonly [RelationKeys]?: 'client' | 'workLogs';
+    readonly [RelationKeys]?: 'client' | 'communications' | 'jobs' | 'managedApp' | 'workLogs';
   };
   export type public_WorkLog = {
     clientId: FieldOutputTypes['public']['WorkLog']['clientId'];
@@ -401,8 +486,10 @@ export namespace Models {
 export declare const models: {
   public: {
     Client: Models.public_Client;
+    ClientEnvironment: Models.public_ClientEnvironment;
     Communication: Models.public_Communication;
     HealthCheck: Models.public_HealthCheck;
+    Job: Models.public_Job;
     ManagedApp: Models.public_ManagedApp;
     ProjectTemplate: Models.public_ProjectTemplate;
     Request: Models.public_Request;
@@ -428,6 +515,168 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly client_environments: {
+              columns: {
+                readonly auth_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ssh_key'>;
+                  };
+                  readonly many: false;
+                };
+                readonly base_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly client_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly criticality: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'standard'>;
+                  };
+                  readonly many: false;
+                };
+                readonly enabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly host: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly host_key_fingerprint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly port: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 22>;
+                  };
+                  readonly many: false;
+                };
+                readonly purpose: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'production'>;
+                  };
+                  readonly many: false;
+                };
+                readonly secret_env_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly ssh_user: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly timezone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'Africa/Maputo'>;
+                  };
+                  readonly many: false;
+                };
+                readonly token_env_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['client_id', 'host', 'port'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'client_environments_client_id_idx_1bb5a570';
+                  readonly prefix: 'client_environments_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'client_environments';
+                    readonly columns: readonly ['client_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly clients: {
               columns: {
                 readonly contact_email: {
@@ -542,6 +791,16 @@ type ContractBase = Omit<
             };
             readonly communications: {
               columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly client_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -554,10 +813,29 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly delivered_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly delivery_status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly direction: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly external_ref: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -576,6 +854,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly request_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly sent_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -592,12 +876,18 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['request_id', 'external_ref'] }];
               indexes: readonly [
                 {
                   readonly name: 'communications_client_id_idx_1bb5a570';
                   readonly prefix: 'communications_client_id_idx';
                   readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'communications_request_id_idx_0aa129e0';
+                  readonly prefix: 'communications_request_id_idx';
+                  readonly columns: readonly ['request_id'];
                   readonly unique: false;
                 },
               ];
@@ -611,6 +901,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'communications';
+                    readonly columns: readonly ['request_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'requests';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -692,6 +994,216 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly jobs: {
+              columns: {
+                readonly branch: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly client_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly comment: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly commit_sha: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deploy_sha: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly environment_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly finished_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly model_used: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phase: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'planning'>;
+                  };
+                  readonly many: false;
+                };
+                readonly plan_md: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly push_actor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly pushed: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly pushed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly request_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly scheduled_for: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly started_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly test_result: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'jobs_client_id_idx_1bb5a570';
+                  readonly prefix: 'jobs_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'jobs_environment_id_idx_d1875107';
+                  readonly prefix: 'jobs_environment_id_idx';
+                  readonly columns: readonly ['environment_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'jobs_phase_idx_08a7a165';
+                  readonly prefix: 'jobs_phase_idx';
+                  readonly columns: readonly ['phase'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'jobs_request_id_idx_0aa129e0';
+                  readonly prefix: 'jobs_request_id_idx';
+                  readonly columns: readonly ['request_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'jobs';
+                    readonly columns: readonly ['client_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'jobs';
+                    readonly columns: readonly ['environment_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'client_environments';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'jobs';
+                    readonly columns: readonly ['request_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'requests';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly managed_apps: {
               columns: {
                 readonly base_url: {
@@ -706,12 +1218,24 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly client_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deploy_command: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly enabled: {
@@ -724,6 +1248,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly environment_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -734,10 +1264,33 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly last_polled_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly poll_minutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 15>;
+                  };
+                  readonly many: false;
+                };
+                readonly requests_dir: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly tier: {
@@ -756,6 +1309,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly transport: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'rest'>;
+                  };
+                  readonly many: false;
+                };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -767,8 +1330,46 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['name'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'managed_apps_client_id_idx_1bb5a570';
+                  readonly prefix: 'managed_apps_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'managed_apps_environment_id_idx_d1875107';
+                  readonly prefix: 'managed_apps_environment_id_idx';
+                  readonly columns: readonly ['environment_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'managed_apps';
+                    readonly columns: readonly ['client_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'managed_apps';
+                    readonly columns: readonly ['environment_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'client_environments';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly project_templates: {
               columns: {
@@ -830,6 +1431,13 @@ type ContractBase = Omit<
             };
             readonly requests: {
               columns: {
+                readonly client_created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly client_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -850,6 +1458,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly external_ref: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -860,6 +1474,25 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly last_synced_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly managed_app_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly payload: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly priority: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -867,6 +1500,26 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'medium'>;
+                  };
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'manual'>;
+                  };
+                  readonly many: false;
+                };
+                readonly state: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'new'>;
                   };
                   readonly many: false;
                 };
@@ -896,12 +1549,18 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['managed_app_id', 'external_ref'] }];
               indexes: readonly [
                 {
                   readonly name: 'requests_client_id_idx_1bb5a570';
                   readonly prefix: 'requests_client_id_idx';
                   readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'requests_managed_app_id_idx_c74491c1';
+                  readonly prefix: 'requests_managed_app_id_idx';
+                  readonly columns: readonly ['managed_app_id'];
                   readonly unique: false;
                 },
               ];
@@ -915,6 +1574,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'requests';
+                    readonly columns: readonly ['managed_app_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'managed_apps';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1039,6 +1710,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly client_environments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ClientEnvironment';
+    };
     readonly clients: { readonly namespace: 'public' & NamespaceId; readonly model: 'Client' };
     readonly communications: {
       readonly namespace: 'public' & NamespaceId;
@@ -1048,6 +1723,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'HealthCheck';
     };
+    readonly jobs: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
     readonly managed_apps: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ManagedApp';
@@ -1134,10 +1810,40 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['clientId'];
                 };
               };
+              readonly environments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ClientEnvironment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
               readonly healthChecks: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'HealthCheck';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly jobs: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly managedApps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ManagedApp';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1199,8 +1905,148 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ClientEnvironment: {
+            readonly fields: {
+              readonly authType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly baseUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly criticality: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly enabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly host: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly hostKeyFingerprint: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly port: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly purpose: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly secretEnvName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sshUser: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly timezone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenEnvName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly jobs: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['environmentId'];
+                };
+              };
+              readonly managedApps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ManagedApp';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['environmentId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'client_environments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly authType: { readonly column: 'auth_type' };
+                readonly baseUrl: { readonly column: 'base_url' };
+                readonly clientId: { readonly column: 'client_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly criticality: { readonly column: 'criticality' };
+                readonly enabled: { readonly column: 'enabled' };
+                readonly host: { readonly column: 'host' };
+                readonly hostKeyFingerprint: { readonly column: 'host_key_fingerprint' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly port: { readonly column: 'port' };
+                readonly purpose: { readonly column: 'purpose' };
+                readonly secretEnvName: { readonly column: 'secret_env_name' };
+                readonly sshUser: { readonly column: 'ssh_user' };
+                readonly timezone: { readonly column: 'timezone' };
+                readonly tokenEnvName: { readonly column: 'token_env_name' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly Communication: {
             readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly clientId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1209,8 +2055,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly deliveredAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deliveryStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly direction: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly externalRef: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
@@ -1220,6 +2082,10 @@ type ContractBase = Omit<
               readonly messageType: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly sentAt: {
                 readonly nullable: false;
@@ -1247,16 +2113,33 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly request: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Request';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['requestId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'communications';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
                 readonly clientId: { readonly column: 'client_id' };
                 readonly content: { readonly column: 'content' };
+                readonly deliveredAt: { readonly column: 'delivered_at' };
+                readonly deliveryStatus: { readonly column: 'delivery_status' };
                 readonly direction: { readonly column: 'direction' };
+                readonly externalRef: { readonly column: 'external_ref' };
                 readonly id: { readonly column: 'id' };
                 readonly messageType: { readonly column: 'message_type' };
+                readonly requestId: { readonly column: 'request_id' };
                 readonly sentAt: { readonly column: 'sent_at' };
                 readonly subject: { readonly column: 'subject' };
               };
@@ -1325,6 +2208,178 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Job: {
+            readonly fields: {
+              readonly branch: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly comment: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly commitSha: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deploySha: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly environmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly finishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly modelUsed: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phase: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly planMd: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pushActor: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pushed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly pushedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly requestId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly scheduledFor: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly startedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly testResult: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly environment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ClientEnvironment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['environmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly request: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Request';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['requestId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'jobs';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly branch: { readonly column: 'branch' };
+                readonly clientId: { readonly column: 'client_id' };
+                readonly comment: { readonly column: 'comment' };
+                readonly commitSha: { readonly column: 'commit_sha' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deploySha: { readonly column: 'deploy_sha' };
+                readonly environmentId: { readonly column: 'environment_id' };
+                readonly finishedAt: { readonly column: 'finished_at' };
+                readonly id: { readonly column: 'id' };
+                readonly modelUsed: { readonly column: 'model_used' };
+                readonly phase: { readonly column: 'phase' };
+                readonly planMd: { readonly column: 'plan_md' };
+                readonly pushActor: { readonly column: 'push_actor' };
+                readonly pushed: { readonly column: 'pushed' };
+                readonly pushedAt: { readonly column: 'pushed_at' };
+                readonly requestId: { readonly column: 'request_id' };
+                readonly scheduledFor: { readonly column: 'scheduled_for' };
+                readonly startedAt: { readonly column: 'started_at' };
+                readonly testResult: { readonly column: 'test_result' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
           readonly ManagedApp: {
             readonly fields: {
               readonly baseUrl: {
@@ -1335,6 +2390,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
+              readonly clientId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1343,16 +2402,40 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly deployCommand: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly enabled: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly environmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly lastPolledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly name: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pollMinutes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly requestsDir: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly tier: {
@@ -1360,6 +2443,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly tokenEnvName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly transport: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1372,19 +2459,62 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly environment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ClientEnvironment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['environmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly requests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Request';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['managedAppId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'managed_apps';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly baseUrl: { readonly column: 'base_url' };
                 readonly cadenceHours: { readonly column: 'cadence_hours' };
+                readonly clientId: { readonly column: 'client_id' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly deployCommand: { readonly column: 'deploy_command' };
                 readonly enabled: { readonly column: 'enabled' };
+                readonly environmentId: { readonly column: 'environment_id' };
                 readonly id: { readonly column: 'id' };
+                readonly lastPolledAt: { readonly column: 'last_polled_at' };
                 readonly name: { readonly column: 'name' };
+                readonly pollMinutes: { readonly column: 'poll_minutes' };
+                readonly requestsDir: { readonly column: 'requests_dir' };
                 readonly tier: { readonly column: 'tier' };
                 readonly tokenEnvName: { readonly column: 'token_env_name' };
+                readonly transport: { readonly column: 'transport' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
@@ -1457,6 +2587,14 @@ type ContractBase = Omit<
           };
           readonly Request: {
             readonly fields: {
+              readonly clientCreatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly clientId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1473,11 +2611,39 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly externalRef: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly lastSyncedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly managedAppId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly payload: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
               readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly state: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1511,6 +2677,37 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly communications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Communication';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestId'];
+                };
+              };
+              readonly jobs: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestId'];
+                };
+              };
+              readonly managedApp: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ManagedApp';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['managedAppId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly workLogs: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1527,11 +2724,18 @@ type ContractBase = Omit<
               readonly table: 'requests';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly clientCreatedAt: { readonly column: 'client_created_at' };
                 readonly clientId: { readonly column: 'client_id' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly description: { readonly column: 'description' };
+                readonly externalRef: { readonly column: 'external_ref' };
                 readonly id: { readonly column: 'id' };
+                readonly lastSyncedAt: { readonly column: 'last_synced_at' };
+                readonly managedAppId: { readonly column: 'managed_app_id' };
+                readonly payload: { readonly column: 'payload' };
                 readonly priority: { readonly column: 'priority' };
+                readonly source: { readonly column: 'source' };
+                readonly state: { readonly column: 'state' };
                 readonly status: { readonly column: 'status' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updated_at' };

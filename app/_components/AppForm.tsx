@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function AppForm() {
@@ -8,6 +8,11 @@ export default function AppForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clients, setClients] = useState<{ id: number; name: string }[]>([]);
+
+  useEffect(() => {
+    fetch('/api/clients').then((r) => r.json()).then((rows) => setClients(Array.isArray(rows) ? rows : [])).catch(() => setClients([]));
+  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,6 +25,7 @@ export default function AppForm() {
       name: data.get('name'),
       baseUrl: data.get('baseUrl'),
       tokenEnvName: data.get('tokenEnvName'),
+      clientId: data.get('clientId') ? Number(data.get('clientId')) : null,
       tier: data.get('tier') || 'standard',
       cadenceHours: { quick: 4, daily: 24 },
     };
@@ -48,6 +54,13 @@ export default function AppForm() {
         <div>
           <label htmlFor="app-name" className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
           <input id="app-name" name="name" required placeholder="Beluchis Pizza" className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label htmlFor="app-client" className="block text-sm font-medium text-gray-700 mb-1">Client</label>
+          <select id="app-client" name="clientId" defaultValue="" className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+            <option value="">No client linked</option>
+            {clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+          </select>
         </div>
         <div>
           <label htmlFor="app-url" className="block text-sm font-medium text-gray-700 mb-1">Base URL *</label>

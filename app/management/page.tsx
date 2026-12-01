@@ -27,6 +27,9 @@ async function Management() {
             <Link href="/" className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">
               Back to clients
             </Link>
+            <Link href="/requests" className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">
+              Requests
+            </Link>
             <Link href="/management/apps" className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">
               Managed apps
             </Link>

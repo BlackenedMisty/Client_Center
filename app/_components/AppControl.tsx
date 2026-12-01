@@ -12,9 +12,11 @@ type DevMessage = {
   createdAt: string;
   replies: Reply[];
 };
+type RemoteRequest = { notice_id?: string; request_ref?: string; title?: string; message?: string; type?: string; status?: string; created_at?: string; replies?: { from: string; body: string; created_at: string }[] };
 type Info = {
   app: string;
   at: string;
+  requests?: RemoteRequest[];
   messages: { messages: DevMessage[] };
   checks: {
     lastQuickAt?: string | null;
@@ -87,6 +89,12 @@ export default function AppControl({ appId, appName }: { appId: number; appName:
     finally { setBusy(false); }
   }
 
+  async function syncRequests() {
+    setBusy(true); setError(null);
+    try { await api(`/api/apps/${appId}/sync`, { method: 'POST', body: '{}' }); await load(); }
+    catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
+
   async function reply(messageId: string) {
     const body = window.prompt('Reply to the app owner:');
     if (!body?.trim()) return;
@@ -151,6 +159,34 @@ export default function AppControl({ appId, appName }: { appId: number; appName:
             {quick?.errors?.lines?.length ? (
               <pre className="mt-4 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-3 text-xs text-gray-700">{quick.errors.lines.join('\n')}</pre>
             ) : null}
+          </section>
+
+          <section className="rounded-lg bg-white p-6 shadow">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Client requests</h2>
+                <p className="mt-1 text-xs text-gray-500">Collected from the app’s DevDir notices.</p>
+              </div>
+              <button onClick={syncRequests} disabled={busy} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Sync requests</button>
+            </div>
+            {(info.requests ?? []).length ? (
+              <div className="mt-4 overflow-x-auto">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="text-xs uppercase text-gray-500"><tr><th className="py-2">When</th><th>Type</th><th>Subject</th><th>Message</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {(info.requests ?? []).map((item) => (
+                      <tr key={item.notice_id || item.request_ref} className="border-t border-gray-100 align-top">
+                        <td className="py-2 text-gray-500">{item.created_at ?? '—'}</td>
+                        <td>{item.type ?? 'request'}</td>
+                        <td className="font-medium">{item.title ?? '—'}</td>
+                        <td>{item.message ?? ''}{(item.replies ?? []).map((r) => <div key={r.created_at} className="mt-1 text-gray-500"><b>{r.from}</b>: {r.body}</div>)}</td>
+                        <td>{item.status ?? 'new'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="mt-3 text-sm text-gray-500">No client requests yet.</p>}
           </section>
 
           <section className="rounded-lg bg-white p-6 shadow">
